@@ -1,8 +1,8 @@
 name: Publish to npm
 
 on:
-  push:
-    branches: [ release ] # Triggers when Go repo pushes new binaries
+  release:
+    types: [published]
 
 jobs:
   publish:
@@ -12,10 +12,14 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org/'
-      
-      - name: Publish
-        run: npm publish --access public --provenance
+
+      - name: Ensure npm supports staged publishing
+        run: npm install -g npm@^11.15.0
+
+      - name: Stage publish
+        run: npm stage publish
